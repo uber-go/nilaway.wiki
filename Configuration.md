@@ -1,10 +1,6 @@
-NilAway adopts the flag passing mechanism in the [`go/analysis`](https://pkg.go.dev/golang.org/x/tools/go/analysis) framework. However, the multi-analyzer architecture of NilAway (see [wiki/Architecture](https://github.com/uber-go/nilaway/wiki/Architecture)) makes it slightly difficult to pass flags to NilAway. If we simply set the `Flags` fields to the top-level `nilaway.Analyzer`, by the time the it is executed, the sub-analyzers have already done the work, making the flags meaningless (i.e., it can no long alter their behaviors).
-
-To address this problem, we have defined a separate "nilaway_config" analyzer which is only responsible to define the `Flags` field and expose the configs through its return value. All other sub-analyzers will depend on the `config.Analyzer` and use the values there to execute different logic. 
-
-This inevitably makes the configurations for NilAway slightly confusing: you will have to pass flags to the separate "nilaway_config" analyzer, while any error suppressions must be set for the top-level "nilaway" analyzer (since it is the one that eventually reports the errors).
-
 In this wiki page we first list the available flags and their meanings, and then show how the flags are passed using popular linter drivers.
+
+## Flags
 
 ### Include Packages (`include-pkgs`)
 
@@ -30,10 +26,16 @@ A comma-separated list of strings to search for in a file's docstrings to exclud
 
 ## Passing Configurations
 
+NilAway adopts the standard flag passing mechanism in the [`go/analysis`](https://pkg.go.dev/golang.org/x/tools/go/analysis) framework. However, the multi-analyzer architecture of NilAway (see [wiki/Architecture](https://github.com/uber-go/nilaway/wiki/Architecture)) makes it slightly difficult to pass flags to NilAway. If we simply set the `Flags` fields to the top-level `nilaway.Analyzer`, by the time it is executed, the sub-analyzers have already done the work, making the flags meaningless (i.e., it can no long alter their behaviors).
+
+To address this problem, we have defined a separate "nilaway_config" analyzer which is only responsible to define the `Flags` field and expose the configs through its return value. All other sub-analyzers will depend on the `config.Analyzer` and use the values there to execute different logic. 
+
+This inevitably makes the configurations for NilAway slightly confusing: you will have to pass flags to the separate "nilaway_config" analyzer, while any error suppressions must be set for the top-level "nilaway" analyzer (since it is the one that eventually reports the errors).
+
 ### Standalone Checker
 
-The flags will be available for "nilaway_config" analyzer, therefore they can be specified by
+For better UX, we lift the flags from "nilaway_config" to the top-level standalone driver, so they can be just specified by
 
 ```
-nilaway -nilaway_config.FLAG1 <VALUE> -nilaway_config.FLAG2 <VALUE> 
+nilaway -flag1 <VALUE> -flag2 <VALUE> ./...
 ```
