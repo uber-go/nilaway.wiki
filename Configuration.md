@@ -10,8 +10,9 @@ A comma-separated list of package prefixes to include for analysis.
 
 By default all packages (including standard and 3rd party libraries) will be loaded by the driver and passed to the linters for analysis. This may not be desirable in practice: the errors reported on them cannot be fixed locally, and the overhead for analyzing them is pointless. Hence this flag can be set to include packages that have certain prefixes (e.g., `go.uber.org`), such that only first-party code is analyzed. If a package is excluded from analysis, default nilabilities will be assumed (e.g., functions will be assumed to always return nonnil pointers).
 
-> [!IMPORTANT]  
-> Please note that even if a package is excluded from analysis, errors might still be reported on them if the nilness flows happens within the analyzed package, but it includes using a struct from the excluded package. For example, if the analyzed package constructs a struct from the excluded package, assigns a `nil` to a field, and then immediately dereferences the field. In this case, NilAway will report an error for this flow, but the location will be on the field (that resides in the excluded package). To only report errors on the desired packages, please use the error suppression mechanisms specified in the driver ([golangci-lint](https://golangci-lint.run/usage/false-positives/), [nogo](https://github.com/bazelbuild/rules_go/blob/master/go/nogo.rst)).
+
+
+:warning: Please note that even if a package is excluded from analysis, errors might still be reported on them if the nilness flows happens within the analyzed package, but it includes using a struct from the excluded package. For example, if the analyzed package constructs a struct from the excluded package, assigns a `nil` to a field, and then immediately dereferences the field. In this case, NilAway will report an error for this flow, but the location will be on the field (that resides in the excluded package). To only report errors on the desired packages, please use the error suppression mechanisms specified in the driver ([golangci-lint](https://golangci-lint.run/usage/false-positives/), [nogo](https://github.com/bazelbuild/rules_go/blob/master/go/nogo.rst)).
 
 ### Exclude Packages (`exclude-pkgs`)
 
@@ -40,3 +41,13 @@ For better UX, we lift the flags from "nilaway_config" to the top-level standalo
 ```
 nilaway -flag1 <VALUE> -flag2 <VALUE> ./...
 ```
+
+Since the standalone linter driver does not support error suppression, which may be required for some deployments (see [Include Package]( https://github.com/uber-go/nilaway/wiki/Configuration/#include-packages-include-pkgs) for a detailed discussion), we add two more flags to this specific checker for such functionality:
+
+```
+-include-errors-in-files string
+    	A comma-separated list of file prefixes to report errors, default is current working directory.
+-exclude-errors-in-files string
+    	A comma-separated list of file prefixes to exclude from error reporting. This takes precedence over include-errors-in-files.
+```
+
