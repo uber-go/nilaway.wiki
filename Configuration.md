@@ -8,7 +8,7 @@ In this wiki page we first list the available flags and their meanings, and then
 
 ### Include Packages (`include-pkgs`)
 
-Since v0.1.0
+> Since v0.1.0
 
 A comma-separated list of package prefixes to include for analysis.
 
@@ -18,13 +18,13 @@ Please note that even if a package is excluded from analysis, errors might still
 
 ### Exclude Packages (`exclude-pkgs`)
 
-Since v0.1.0
+> Since v0.1.0
 
 A comma-separated list of package prefixes to exclude for analysis. This takes precedence over `include-pkgs`.
 
 ### Exclude Files By Docstrings (`exclude-file-docstrings`)
 
-Since v0.1.0
+> Since v0.1.0
 
 A comma-separated list of strings to search for in a file's docstrings to exclude a file from analysis.
 
