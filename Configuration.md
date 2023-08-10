@@ -51,3 +51,10 @@ Since the standalone linter driver does not support error suppression, which may
     	A comma-separated list of file prefixes to exclude from error reporting. This takes precedence over include-errors-in-files.
 ```
 
+### nogo
+
+TODO
+
+### golangci-lint
+
+TODO
