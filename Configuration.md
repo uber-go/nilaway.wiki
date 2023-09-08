@@ -2,29 +2,39 @@ In this wiki page we first list the available flags and their meanings, and then
 
 ## Flags
 
-### Include Packages (`include-pkgs`)
+### `include-pkgs` <sub>[Since v0.1.0]</sub>
 
-> Since v0.1.0
+> Default `""` (all packages are included)
 
 A comma-separated list of package prefixes to include for analysis.
 
 By default all packages (including standard and 3rd party libraries) will be loaded by the driver and passed to the linters for analysis. This may not be desirable in practice: the errors reported on them cannot be fixed locally, and the overhead for analyzing them is pointless. Hence this flag can be set to include packages that have certain prefixes (e.g., `go.uber.org`), such that only first-party code is analyzed. If a package is excluded from analysis, default nilabilities will be assumed (e.g., functions will be assumed to always return nonnil pointers).
 
-
-
 :warning: Please note that even if a package is excluded from analysis, errors might still be reported on them if the nilness flows happens within the analyzed package, but it includes using a struct from the excluded package. For example, if the analyzed package constructs a struct from the excluded package, assigns a `nil` to a field, and then immediately dereferences the field. In this case, NilAway will report an error for this flow, but the location will be on the field (that resides in the excluded package). To only report errors on the desired packages, please use the error suppression mechanisms specified in the driver ([golangci-lint](https://golangci-lint.run/usage/false-positives/), [nogo](https://github.com/bazelbuild/rules_go/blob/master/go/nogo.rst)).
 
-### Exclude Packages (`exclude-pkgs`)
+### `exclude-pkgs` <sub>[Since v0.1.0]</sub>
 
-> Since v0.1.0
+> Default `""` (no packages are excluded)
 
 A comma-separated list of package prefixes to exclude for analysis. This takes precedence over `include-pkgs`.
 
-### Exclude Files By Docstrings (`exclude-file-docstrings`)
+### `exclude-file-docstrings` <sub>[Since v0.1.0]</sub>
 
-> Since v0.1.0
+> Default `""` (no files are excluded)
 
 A comma-separated list of strings to search for in a file's docstrings to exclude a file from analysis.
+
+### `json` <sub>[Since v0.1.0]</sub>
+
+> Default `false`
+
+A boolean flag indicating if the NilAway errors should be printed in JSON format for further post-processing. 
+
+### `pretty-print` <sub>[Since v0.1.0]</sub>
+
+> Default `false`
+
+A boolean flag indicating if NilAway should pretty print the errors (with ANSI color codes to highlight different components in the errors).
 
 ## Passing Configurations
 
