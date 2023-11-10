@@ -1,0 +1,1 @@
+In this page we list the common code patterns that trigger NilAway errors (including some false positives that we are working on to address).
