@@ -1,8 +1,8 @@
-In this wiki page we first list the available flags and their meanings, and then show how the flags are passed using popular linter drivers.
+In this wiki page we first list the available flags with their meanings, then we list the driver-specific flags, and finally show how the flags are passed for each linter driver.
 
-## Flags
+## General Flags
 
-### `include-pkgs` <sub>[Since v0.1.0]</sub>
+#### `include-pkgs`
 
 > Default `""` (all packages are included)
 
@@ -13,29 +13,61 @@ By default all packages (including standard and 3rd party libraries) will be loa
 > [!WARNING]  
 > Please note that even if a package is excluded from analysis, errors might still be reported on them if the nilness flows happens within the analyzed package, but it includes using a struct from the excluded package. For example, if the analyzed package constructs a struct from the excluded package, assigns a `nil` to a field, and then immediately dereferences the field. In this case, NilAway will report an error for this flow, but the location will be on the field (that resides in the excluded package). To only report errors on the desired packages, please use the error suppression mechanisms specified in the driver ([golangci-lint](https://golangci-lint.run/usage/false-positives/), [nogo](https://github.com/bazelbuild/rules_go/blob/master/go/nogo.rst)).
 
-### `exclude-pkgs` <sub>[Since v0.1.0]</sub>
+Added in v0.1.0
 
-> Default `""` (no packages are excluded)
+#### `exclude-pkgs`
+
+> Default `""` (no packages are excluded)  
 
 A comma-separated list of package prefixes to exclude for analysis. This takes precedence over `include-pkgs`.
 
-### `exclude-file-docstrings` <sub>[Since v0.1.0]</sub>
+Added in v0.1.0
+
+#### `exclude-file-docstrings`
 
 > Default `""` (no files are excluded)
 
 A comma-separated list of strings to search for in a file's docstrings to exclude a file from analysis.
 
-### `json` <sub>[Since v0.1.0]</sub>
+Added in v0.1.0
+
+#### `pretty-print`
+
+> Default `false`
+
+A boolean flag indicating if NilAway should pretty print the errors (with ANSI color codes to highlight different components in the errors).
+
+Added in v0.1.0
+
+## Driver-Specific Flags
+
+### Standalone Checker
+
+Since the standalone linter driver does not support error suppression, which may be required for some deployments (see [Include Package]( https://github.com/uber-go/nilaway/wiki/Configuration/#include-packages-include-pkgs) for a detailed discussion), we add two more flags to this specific checker for such functionality:
+
+#### `include-errors-in-files`
+
+> Default is the current working directory, meaning we only report errors for files within the current working directory.
+
+A comma-separated list of file prefixes to report errors.
+
+Added in v0.1.0
+
+#### `exclude-errors-in-files`
+
+> Default "", meaning no errors are suppressed.
+
+A comma-separated list of file prefixes to exclude from error reporting. This takes precedence over include-errors-in-files.
+
+Added in v0.1.0
+
+#### `json`
 
 > Default `false`
 
 A boolean flag indicating if the NilAway errors should be printed in JSON format for further post-processing. 
 
-### `pretty-print` <sub>[Since v0.1.0]</sub>
-
-> Default `false`
-
-A boolean flag indicating if NilAway should pretty print the errors (with ANSI color codes to highlight different components in the errors).
+Added in v0.1.0
 
 ## Passing Configurations
 
@@ -51,15 +83,6 @@ For better UX, we lift the flags from "nilaway_config" to the top-level standalo
 
 ```
 nilaway -flag1 <VALUE> -flag2 <VALUE> ./...
-```
-
-Since the standalone linter driver does not support error suppression, which may be required for some deployments (see [Include Package]( https://github.com/uber-go/nilaway/wiki/Configuration/#include-packages-include-pkgs) for a detailed discussion), we add two more flags to this specific checker for such functionality:
-
-```
--include-errors-in-files string
-    	A comma-separated list of file prefixes to report errors, default is current working directory.
--exclude-errors-in-files string
-    	A comma-separated list of file prefixes to exclude from error reporting. This takes precedence over include-errors-in-files.
 ```
 
 ### nogo
