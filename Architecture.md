@@ -16,7 +16,7 @@ The decoupling of error generation and error reporting logic makes it possible t
 
 ### NilAway Analyzer
 
-This is the top-level analyzer that simply reports 
+This is the top-level analyzer that simply reports the errors via `analysis.Pass.Report`.
 
 ### Accumulation Analyzer
 
