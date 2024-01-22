@@ -88,7 +88,8 @@ nilaway -flag1 <VALUE> -flag2 <VALUE> ./...
 ### nogo
 
 Due to the architecture explained above, flags must be passed to NilAway via the `nilaway_config` analyzer, and the suppression must be passed directly to `nilaway` analyzer. Therefore, in your nogo's `config.json` file (see [nogo's documentation on configurations](https://github.com/bazelbuild/rules_go/blob/master/go/nogo.rst#configuring-analyzers) on how to pass this file to the nogo driver), you have to specify configurations for two analyzers. For example:
-```
+
+```json
 {
   "nilaway_config": {
     "analyzer_flags": {
