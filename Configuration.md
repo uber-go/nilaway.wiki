@@ -39,6 +39,22 @@ A boolean flag indicating if NilAway should pretty print the errors (with ANSI c
 
 Added in v0.1.0
 
+#### `experimental-struct-init`
+
+> Default `false`
+
+A boolean flag enabling experimental support in NilAway for more sophisticated tracking / analysis around struct fields and struct initializations (e.g., initializing an empty struct and then calling a function to populate the fields, such that the fields should be considered nonnil). Note that this feature brings performance penalties and false positives. We plan to further improve this feature and merge it in main NilAway, so this flag could be removed in the future.
+
+Added in v0.1.0
+
+#### `experimental-anonymous-function`
+
+> Default `false`
+
+A boolean flag enabling experimental support for anonymous functions in NilAway. Note that this feature brings a fair number of false positives. We plan to further improve this feature and merge it in main NilAway, so this flag could be removed in the future.
+
+Added in v0.1.0
+
 ## Driver-Specific Flags
 
 ### Standalone Checker
