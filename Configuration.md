@@ -39,6 +39,14 @@ A boolean flag indicating if NilAway should pretty print the errors (with ANSI c
 
 Added in v0.1.0
 
+#### `group-error-messages`
+
+> Default `true`
+
+A boolean flag indicating if NilAway should group similar error messages together.
+
+Added in v0.1.0
+
 #### `experimental-struct-init`
 
 > Default `false`
