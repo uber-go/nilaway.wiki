@@ -93,25 +93,53 @@ A boolean flag indicating if the NilAway errors should be printed in JSON format
 
 Added in v0.1.0
 
-## Passing Configurations
-
-NilAway adopts the standard flag passing mechanism in the [`go/analysis`](https://pkg.go.dev/golang.org/x/tools/go/analysis) framework. However, the multi-analyzer architecture of NilAway (see [wiki/Architecture](https://github.com/uber-go/nilaway/wiki/Architecture)) makes it slightly difficult to pass flags to NilAway. If we simply set the `Flags` fields to the top-level `nilaway.Analyzer`, by the time it is executed, the sub-analyzers have already done the work, making the flags meaningless (i.e., it can no long alter their behaviors).
-
-To address this problem, we have defined a separate "nilaway_config" analyzer which is only responsible for defining the `Flags` field and expose the configs through its return value. All other sub-analyzers will depend on the `config.Analyzer` and use the values there to execute different logic. 
-
-This inevitably makes the configurations for NilAway slightly confusing: you will have to pass flags to the separate "nilaway_config" analyzer, while any error suppressions must be set for the top-level "nilaway" analyzer (since it is the one that eventually reports the errors).
-
 ### Standalone Checker
 
-For better UX, we lift the flags from "nilaway_config" to the top-level standalone driver, so they can be just specified by
+Flags can be specified directly on the command line:
 
 ```
 nilaway -flag1 <VALUE> -flag2 <VALUE> ./...
 ```
 
-### nogo
 
-Due to the architecture explained above, flags must be passed to NilAway via the `nilaway_config` analyzer, and the suppression must be passed directly to `nilaway` analyzer. Therefore, in your nogo's `config.json` file (see [nogo's documentation on configurations](https://github.com/bazelbuild/rules_go/blob/master/go/nogo.rst#configuring-analyzers) on how to pass this file to the nogo driver), you have to specify configurations for two analyzers. For example:
+### golangci-lint
+
+Flags can be specified in `.golangci.yaml` configuration file:
+
+```yaml
+linters-settings:
+  custom:
+    nilaway:
+      type: "module"
+      description: Static analysis tool to detect potential nil panics in Go code.
+      settings:
+        # Settings must be a "map from string to string" to mimic command line flags: the keys are
+        # flag names and the values are the values to the particular flags.
+        include-pkgs: "<YOUR_PACKAGE_PREFIXES>"
+# NilAway can be referred to as `nilaway` just like any other golangci-lint analyzers in other 
+# parts of the configuration file.
+```
+
+### Bazel/nogo
+
+Configurations of NilAway is slightly confusing: the flags should be passed to a specific `nilaway_config` analyzer, and error suppressions should be passed to the top-level `nilaway` analyzer instead.
+
+<details>
+
+<summary> Here is the technical explanation </summary>
+
+> NilAway adopts the standard flag passing mechanism in the [`go/analysis`](https://pkg.go.dev/golang.org/x/tools/go/analysis) framework. However, the multi-analyzer architecture of NilAway (see [wiki/Architecture](https://github.com/uber-go/nilaway/wiki/Architecture)) makes it slightly difficult to pass flags to NilAway. If we simply set the `Flags` fields to the top-level `nilaway.Analyzer`, by the time it is executed, the sub-analyzers have already done the work, making the flags meaningless (i.e., it can no long alter their behaviors).
+>
+> To address this problem, we have defined a separate `nilaway_config` analyzer which is only responsible for defining the `Flags` field and expose the configs through its return value. All other sub-analyzers will depend on the `config.Analyzer` and use the values there to execute different logic. 
+>
+> This inevitably makes the configurations for NilAway slightly confusing: you will have to pass flags to the separate `nilaway_config` analyzer, while any error suppressions must be set for the top-level `nilaway` analyzer (since it is the one that eventually reports the errors).
+> 
+> For drivers other than Bazel/nogo, we usually have a chance to run extra logic (e.g., during standalone driver initialiation, or during NilAway registration to golangci-lint) before the execution, where we can pass the top-level flags to the specific `nilaway_config` analyzer. However, unfortunately Bazel/nogo does not allow us to do so.
+
+</details>
+
+
+In your nogo's `config.json` file (see [nogo's documentation on configurations](https://github.com/bazelbuild/rules_go/blob/master/go/nogo.rst#configuring-analyzers) on how to pass this file to the nogo driver), you have to specify configurations for two analyzers. For example:
 
 ```json
 {
@@ -132,7 +160,3 @@ Due to the architecture explained above, flags must be passed to NilAway via the
   },
 }
 ```
-
-### golangci-lint
-
-See our [README](https://github.com/uber-go/nilaway?tab=readme-ov-file#golangci-lint) on why we currently cannot support golangci-lint (help wanted!)
