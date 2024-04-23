@@ -93,6 +93,8 @@ A boolean flag indicating if the NilAway errors should be printed in JSON format
 
 Added in v0.1.0
 
+## Passing Configurations
+
 ### Standalone Checker
 
 Flags can be specified directly on the command line:
